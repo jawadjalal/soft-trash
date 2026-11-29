@@ -110,7 +110,7 @@ function App() {
       {REC && (
         <div className="endcard" aria-hidden="true">
           <span>soft-trash.vercel.app</span>
-          <code>npx shadcn add https://soft-trash.vercel.app/r/soft-trash.json</code>
+          <code>{'npx shadcn add\nhttps://soft-trash.vercel.app/r/soft-trash.json'}</code>
         </div>
       )}
       {REC && <div className="keycap" id="keycap" aria-hidden="true">⌘Z</div>}

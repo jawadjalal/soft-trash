@@ -74,12 +74,15 @@ const undoAt = center(await box('.bin .st-undo'));
 await move(undoAt.x, undoAt.y, 0.5, { arc: 14, fn: easeOut });
 await hold(0.2);
 await page.mouse.down(); await frame(); await page.mouse.up();
-await hold(1.7); // spit-out and wobble home
+await hold(0.6); // spit-out and wobble
+rec = false; // cut: skip the idle pill while the card settles home
+await hold(1.1);
 
 // Beat 2: notes.md goes in, then gets pulled back out mid-swallow.
 const c1 = center(cards[0], 0, 46);
 await move(c1.x, c1.y, 0.55, { arc: 24 });
 await page.mouse.down(); await frame();
+rec = true;
 await move(bin.x - 12, bin.y - 4, 0.7, { arc: 30 });
 await page.mouse.up();
 await hold(0.08);
@@ -90,12 +93,15 @@ await page.mouse.down(); await frame();
 await move(grab.x - 50, grab.y - 200, 1.0, { arc: 18 });
 await hold(0.15);
 await page.mouse.up();
-await hold(1.1);
+await hold(0.45); // the neck snaps back
+rec = false; // cut
+await hold(0.65);
 
 // Beat 3: old-logo.svg, a slow approach so the pill reaches for it, then in. Cmd+Z brings it back.
 const c2 = center(cards[1], 0, 46);
 await move(c2.x, c2.y, 0.5, { arc: -20 });
 await page.mouse.down(); await frame();
+rec = true;
 await move(bin.x + 34, bin.y - 64, 0.6, { arc: 24 });
 await move(bin.x + 4, bin.y - 22, 0.7, { fn: easeOut });
 await hold(0.2);

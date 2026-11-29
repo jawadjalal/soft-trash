@@ -155,7 +155,7 @@ body.end .endcard {
   transform: translate(-50%, -50%);
   background: var(--ground);
 }
-.endcard code { font: 500 6.3px ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink); letter-spacing: -0.01em; }
+.endcard code { font: 500 9px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink); letter-spacing: -0.015em; white-space: pre; text-align: center; }
 .endcard span { font: 600 14px/1 'Instrument Sans', sans-serif; letter-spacing: -0.03em; color: var(--ink); order: -1; margin-bottom: 6px; }
 body.end .cursor { display: none; }
 .keycap {
