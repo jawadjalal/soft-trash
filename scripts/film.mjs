@@ -68,9 +68,9 @@ await page.mouse.move(c3.x - 5, c3.y + 6); // past the drag threshold
 // Pre-roll (not saved): carry the card down onto the right side of the pill and let go.
 await move(bin.x + 58, bin.y - 10, 0.55, { arc: -16, fn: easeOut });
 await page.mouse.up();
-await hold(0.1);
+await hold(0.25);
 rec = true; // frame 0: the swallow is already happening
-await hold(1.6); // slides in, digests, Deleted · Undo
+await hold(1.45); // slides in, digests, Deleted · Undo
 const undoAt = center(await box('.bin .st-undo'));
 await move(undoAt.x, undoAt.y, 0.5, { arc: 14, fn: easeOut });
 await hold(0.2);
@@ -86,10 +86,18 @@ await page.mouse.down(); await frame();
 rec = true;
 await move(bin.x - 12, bin.y - 4, 0.7, { arc: 30 });
 await page.mouse.up();
-await hold(0.08);
-const live = await page.locator('.bin .st-card').boundingBox();
-const grab = center(live);
-await move(grab.x, grab.y, 0.1, { fn: easeOut });
+// Chase the card for a few frames (it is still sliding), then grab it.
+let grab = mouse;
+for (let i = 0; i < 4; i++) {
+  grab = center(await page.locator('.bin .st-card').boundingBox());
+  const t = (i + 1) / 4;
+  mouse = { x: mouse.x + (grab.x - mouse.x) * t, y: mouse.y + (grab.y - mouse.y) * t };
+  await page.mouse.move(mouse.x, mouse.y);
+  await frame();
+}
+grab = center(await page.locator('.bin .st-card').boundingBox());
+mouse = grab;
+await page.mouse.move(grab.x, grab.y);
 await page.mouse.down(); await frame();
 await move(grab.x - 50, grab.y - 200, 1.0, { arc: 18 });
 await hold(0.15);
