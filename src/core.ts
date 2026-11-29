@@ -635,6 +635,9 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
 
   const release = (c: Card) => {
     c.clone.classList.remove('st-lifted');
+    // Judge the drop where the pointer is now, even if no frame ran since the last move.
+    c.x.snap(c.px - c.grabX);
+    c.y.snap(c.py - c.grabY);
     if (armedNow(c)) swallow(c);
     else {
       c.mode = 'return';
