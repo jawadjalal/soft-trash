@@ -387,6 +387,8 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     };
   };
 
+  /** How far the membrane may lift off the pill, as a share of its height. */
+  const REACH_CAP = 0.3;
   /** The membrane field: negative inside. */
   let fieldK = 12;
   let reach = 0;
@@ -396,7 +398,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     const d = sdStadium(x, y, stCX, stCY, stA, stR);
     if (!cardShape.on) return d;
     let c = sdBox(x, y, cardShape.x, cardShape.y, cardShape.hx, cardShape.hy, cardShape.rc, cardShape.cos, cardShape.sin);
-    c = smax(c, d - reach, 10);
+    c = smax(c, d - reach, 14);
     return smin(d, c, fieldK);
   };
 
@@ -951,8 +953,11 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
           cardShape.rc = Math.min(rcOut + (minH - rcOut) * e, minH);
           const r = (a.rot.x * Math.PI) / 180;
           cardShape.cos = Math.cos(r); cardShape.sin = Math.sin(r);
-          reach = 6 + prox.x * 30 + e * 600;
+          // The membrane lifts at most about a third of the pill height: past that the card pops
+          // free of the lip instead of dragging the shell into a spike.
           fieldK = 8 + prox.x * 26 + e * 26;
+          // The smooth union adds up to fieldK/4 on top of the reach, so take that off the cap.
+          reach = Math.min(6 + prox.x * 30 + e * 600, Math.max(4, H() * REACH_CAP - fieldK / 4));
         } else {
           cardShape.on = false;
         }

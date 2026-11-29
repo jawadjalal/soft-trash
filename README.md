@@ -13,7 +13,7 @@ Inspired by [@matteodotsui](https://x.com/matteodotsui)'s "Exploring the softer 
 ## How it works
 
 - The membrane is a ring of 144 spring points. Each frame, every point gets a target on the outline of a smooth union of two signed distance fields: the pill (a stadium) and the card (a rotated rounded box).
-- Targets come from marching out along each point's normal to the first exit of that field. The union only reaches a short way onto the card while you hover, so the pill reaches up and grabs the edge. Once you let go, the card lands where it fell, tilts into the well and slides to the middle as it digests. The pill stretches wider and bulges in one smooth arc around it.
+- Targets come from marching out along each point's normal to the first exit of that field. The union only reaches a short way onto the card while you hover, so the pill reaches up and grabs the edge. Once you let go, the card lands where it fell, tilts into the well and slides to the middle as it digests. The pill stretches wider and bulges in one smooth arc around it. The membrane never lifts more than about a third of the pill's height: pull a card out and it pops free of the lip instead of dragging the shell into a spike.
 - The points chase their targets on damped springs with neighbour smoothing, on a fixed 240 Hz substep. So the outline lags, necks, stretches and wobbles. Nothing is keyframed.
 - It is drawn as one closed Catmull-Rom SVG path, so the edges stay crisp at any zoom. There is no blur-and-contrast "goo" filter.
 - The card you drag is cloned and drawn between the membrane's body and its milky front layer. The part of the card inside the membrane reads as inside.

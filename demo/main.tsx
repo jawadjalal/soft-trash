@@ -111,8 +111,11 @@ function App() {
       {REC && <Cursor />}
       {REC && (
         <div className="endcard" aria-hidden="true">
-          <span>soft-trash.vercel.app</span>
-          <code>{'npx shadcn add\nhttps://soft-trash.vercel.app/r/soft-trash.json'}</code>
+          <code>
+            <span>npx shadcn add https://</span>
+            <b>soft-trash.vercel.app</b>
+            <span>/r/soft-trash.json</span>
+          </code>
         </div>
       )}
       {REC && <div className="keycap" id="keycap" aria-hidden="true">⌘Z</div>}

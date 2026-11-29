@@ -1,13 +1,14 @@
 // Film on a stepped clock: node scripts/film.mjs [url] [outDir]
-// Locked camera: a 462x260 CSS crop around the pill, screenshotted at deviceScaleFactor 4.15
+// Locked camera: a 16:9 CSS crop around the pill, screenshotted at deviceScaleFactor 1080/CH
 // = 1920x1080 per frame. Sharp at any zoom (no screencast, which is CSS px).
+// Logs the membrane's largest lift (share of pill height) and width, to check the crop and the reach cap.
 import { chromium } from '@playwright/test';
 import { mkdirSync, rmSync } from 'node:fs';
 
 const url = process.argv[2] ?? 'http://localhost:5180/?rec=1&film=1';
 const out = process.argv[3] ?? 'out/film';
 const FPS = 30;
-const CH = 150;
+const CH = Number(process.env.CH ?? 132);
 const DSF = 1080 / CH;
 const CW = 1920 / DSF;
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',').map(Number)) : null; // stills mode
@@ -24,7 +25,7 @@ await page.evaluate(() => window.__step(500));
 const box = async (sel, i = 0) => page.locator(sel).nth(i).boundingBox();
 const center = (b, dx = 0, dy = 0) => ({ x: b.x + b.width / 2 + dx, y: b.y + b.height / 2 + dy });
 const bin = center(await box('.bin'));
-const clip = { x: bin.x - CW / 2, y: bin.y - 98, width: CW, height: CH };
+const clip = { x: bin.x - CW / 2, y: bin.y - CH * 0.6, width: CW, height: CH };
 await page.evaluate(({ c }) => {
   const s = document.body.style;
   s.setProperty('--cx', `${c.x + c.width / 2}px`);
@@ -34,23 +35,39 @@ await page.evaluate(({ c }) => {
 }, { c: clip });
 
 let f = 0;
+let endCard = false;
 let rec = false; // pre-roll frames run the clock but are not saved
+const worst = { lift: 0, liftAt: -1, w: 0, wAt: -1 };
+const measure = () => page.evaluate(() => {
+  const host = document.querySelector('.bin');
+  const path = host.querySelector('.st-shell');
+  const h = host.getBoundingClientRect(), p = path.getBoundingClientRect();
+  const sw = parseFloat(getComputedStyle(host).getPropertyValue('--st-shell')) || 2.7;
+  return { lift: (h.top - (p.top - sw)) / h.height, w: p.width + 2 * sw };
+});
 let mouse = { x: clip.x + CW - 40, y: clip.y + CH - 30 };
 const frame = async () => {
   await page.evaluate((ms) => window.__step(ms), 1000 / FPS);
   if (!rec) return;
   if (!only || only.has(f)) await page.screenshot({ path: `${out}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94, clip });
+  if (!endCard) {
+    const m = await measure();
+    if (m.lift > worst.lift) { worst.lift = m.lift; worst.liftAt = f; }
+    if (m.w > worst.w) { worst.w = m.w; worst.wAt = f; }
+  }
   f++;
 };
 const hold = async (s) => { for (let i = 0, n = Math.round(s * FPS); i < n; i++) await frame(); };
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 // Move the real mouse along an eased path with a sideways arc; one frame per step.
-const move = async (x, y, s, { arc = 0, fn = ease } = {}) => {
+// `to` (optional) re-reads the target each frame, for a button that moves while the pill resizes.
+const move = async (x, y, s, { arc = 0, fn = ease, to = null } = {}) => {
   const x0 = mouse.x, y0 = mouse.y, n = Math.max(1, Math.round(s * FPS));
-  const len = Math.hypot(x - x0, y - y0) || 1;
-  const nx = -(y - y0) / len, ny = (x - x0) / len;
   for (let i = 1; i <= n; i++) {
+    if (to) ({ x, y } = await to());
+    const len = Math.hypot(x - x0, y - y0) || 1;
+    const nx = -(y - y0) / len, ny = (x - x0) / len;
     const t = fn(i / n), b = Math.sin(t * Math.PI) * arc;
     mouse = { x: x0 + (x - x0) * t + nx * b, y: y0 + (y - y0) * t + ny * b };
     await page.mouse.move(mouse.x, mouse.y);
@@ -70,12 +87,12 @@ await move(bin.x + 58, bin.y - 10, 0.55, { arc: -16, fn: easeOut });
 await page.mouse.up();
 await hold(0.25);
 rec = true; // frame 0: the swallow is already happening
-await hold(1.45); // slides in, digests, Deleted · Undo
-const undoAt = center(await box('.bin .st-undo'));
-await move(undoAt.x, undoAt.y, 0.5, { arc: 14, fn: easeOut });
-await hold(0.2);
+await hold(0.5); // slides in and digests; the cursor heads for Undo as Deleted · Undo appears
+const undoTo = async () => center(await box('.bin .st-undo'));
+await move(0, 0, 0.5, { arc: 10, fn: easeOut, to: undoTo });
+await hold(0.08);
 await page.mouse.down(); await frame(); await page.mouse.up();
-await hold(0.6); // spit-out and wobble
+await hold(0.45); // spit-out and wobble
 rec = false; // cut: skip the idle pill while the card settles home
 await hold(1.1);
 
@@ -84,7 +101,7 @@ const c1 = center(cards[0], 0, 46);
 await move(c1.x, c1.y, 0.55, { arc: 24 });
 await page.mouse.down(); await frame();
 rec = true;
-await move(bin.x - 12, bin.y - 4, 0.7, { arc: 30 });
+await move(bin.x - 12, bin.y - 4, 0.65, { arc: 30 });
 await page.mouse.up();
 // Chase the card for a few frames (it is still sliding), then grab it.
 let grab = mouse;
@@ -99,34 +116,34 @@ grab = center(await page.locator('.bin .st-card').boundingBox());
 mouse = grab;
 await page.mouse.move(grab.x, grab.y);
 await page.mouse.down(); await frame();
-await move(grab.x - 50, grab.y - 200, 1.0, { arc: 18 });
-await hold(0.15);
+await move(grab.x - 50, grab.y - 200, 0.6, { arc: 18 });
 await page.mouse.up();
-await hold(0.45); // the neck snaps back
+await hold(0.12); // the lip snaps back
 rec = false; // cut
-await hold(0.65);
+await hold(1.1);
 
 // Beat 3: old-logo.svg, a slow approach so the pill reaches for it, then in. Cmd+Z brings it back.
 const c2 = center(cards[1], 0, 46);
 await move(c2.x, c2.y, 0.5, { arc: -20 });
 await page.mouse.down(); await frame();
-rec = true;
-await move(bin.x + 34, bin.y - 64, 0.6, { arc: 24 });
-await move(bin.x + 4, bin.y - 22, 0.7, { fn: easeOut });
-await hold(0.2);
+await move(bin.x + 30, bin.y - 56, 0.75, { arc: 24 });
+rec = true; // cut in with the card already over the lip
+await move(bin.x + 4, bin.y - 22, 0.5, { fn: easeOut });
+await hold(0.15);
 await page.mouse.up();
-await hold(1.3);
-await move(bin.x + 100, bin.y + 34, 0.45, { fn: easeOut });
+await hold(0.85);
 await page.evaluate(() => document.getElementById('keycap')?.classList.add('on'));
-await hold(0.25);
+await move(bin.x + CW * 0.36, bin.y + CH * 0.28, 0.25, { fn: easeOut });
+await hold(0.1);
 await page.keyboard.down('Meta'); await page.keyboard.press('z'); await page.keyboard.up('Meta');
-await hold(0.8);
+await hold(0.62); // the spit-out pops free of the lip
 await page.evaluate(() => document.getElementById('keycap')?.classList.remove('on'));
-await hold(0.7);
 
 // End card: the install command, held.
 await page.evaluate(() => document.body.classList.add('end'));
-await hold(3);
+endCard = true;
+await hold(4);
 
 await browser.close();
+console.error('crop', CW.toFixed(1), 'x', CH, 'css px; max lift', worst.lift.toFixed(3), '@', worst.liftAt, '; max width', worst.w.toFixed(1), '@', worst.wAt);
 console.error('frames', f, 'seconds', (f / FPS).toFixed(2));
