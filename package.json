@@ -1,0 +1,37 @@
+{
+  "name": "soft-trash",
+  "version": "0.1.0",
+  "description": "A trash pill with a real membrane. Drag a file in and it swallows it whole; undo spits it back out. React or plain JS, plus a shadcn registry item.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://soft-trash.vercel.app",
+  "repository": { "type": "git", "url": "git+https://github.com/jawadjalal/soft-trash.git" },
+  "files": ["src", "LICENSE", "README.md"],
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./style.css": "./src/soft-trash.css"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/registry.mjs --out dist/r",
+    "registry": "node scripts/registry.mjs --out public/r",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": { "react": ">=18.2", "react-dom": ">=18.2" },
+  "peerDependenciesMeta": { "react": { "optional": true }, "react-dom": { "optional": true } },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/react": "19.1.6",
+    "@types/react-dom": "19.1.5",
+    "@vitejs/plugin-react": "4.5.0",
+    "jsdom": "26.1.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "typescript": "5.8.3",
+    "vite": "6.3.5",
+    "vitest": "3.2.1"
+  }
+}

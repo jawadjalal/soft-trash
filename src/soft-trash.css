@@ -1,0 +1,158 @@
+/* Soft trash. Reads Captain tokens when present; every value has a fallback. */
+:where(.soft-trash) {
+  --st-height: 56px;
+  --st-ground: var(--captain-ground, #f4f3f0);
+  --st-body-top: #f7f6f3;
+  --st-body-bottom: #e9e6e0;
+  --st-milk-top: rgba(246, 245, 241, 0.36);
+  --st-milk-bottom: rgba(236, 233, 227, 0.44);
+  --st-rim: rgba(255, 255, 255, 0.95);
+  --st-rim-low: rgba(120, 104, 84, 0.10);
+  --st-edge: rgba(60, 48, 36, 0.10);
+  --st-shadow: rgba(70, 54, 38, 0.20);
+  --st-contact: rgba(70, 54, 38, 0.10);
+  --st-ink: var(--captain-ink, #1d1b19);
+  --st-ink-2: var(--captain-ink-2, #6b6660);
+  --st-accent: var(--captain-danger, #c4321f);
+  --st-card-shadow: 0 1px 1px rgba(40, 30, 20, 0.06), 0 14px 30px -10px rgba(40, 30, 20, 0.28);
+  --st-font: var(--captain-font, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif);
+}
+:where(.dark, [data-theme='dark']) :where(.soft-trash) {
+  --st-body-top: #2b2a28;
+  --st-body-bottom: #222120;
+  --st-milk-top: rgba(43, 42, 40, 0.4);
+  --st-milk-bottom: rgba(34, 33, 32, 0.48);
+  --st-rim: rgba(255, 255, 255, 0.16);
+  --st-rim-low: rgba(0, 0, 0, 0.3);
+  --st-edge: rgba(0, 0, 0, 0.5);
+  --st-shadow: rgba(0, 0, 0, 0.5);
+  --st-contact: rgba(0, 0, 0, 0.4);
+  --st-ink: var(--captain-ink, #eceae6);
+  --st-ink-2: var(--captain-ink-2, #a8a39c);
+  --st-accent: var(--captain-danger, #ff8a75);
+}
+
+.soft-trash {
+  position: relative;
+  z-index: 20;
+  display: inline-block;
+  width: var(--st-width, 240px);
+  height: var(--st-height);
+  font-family: var(--st-font);
+  color: var(--st-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.soft-trash .st-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.soft-trash .st-shadow { fill: var(--st-shadow); transform: translateY(7px); }
+.soft-trash .st-contact { fill: var(--st-contact); transform: translateY(1.5px); }
+.soft-trash .st-body-top { stop-color: var(--st-body-top); }
+.soft-trash .st-body-bottom { stop-color: var(--st-body-bottom); }
+.soft-trash .st-milk-top { stop-color: var(--st-milk-top); }
+.soft-trash .st-milk-bottom { stop-color: var(--st-milk-bottom); }
+.soft-trash .st-rim { fill: none; stroke: var(--st-rim); stroke-width: 7px; }
+.soft-trash .st-rim-low { fill: none; stroke: var(--st-rim-low); stroke-width: 3px; transform: translateY(-2.5px); }
+.soft-trash .st-edge { fill: none; stroke: var(--st-edge); stroke-width: 1px; }
+
+.soft-trash .st-carrier {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.soft-trash .st-card {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+  transform-origin: 50% 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+  visibility: visible !important;
+  transition: box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.soft-trash .st-card.st-lifted { box-shadow: var(--st-card-shadow); cursor: grabbing; }
+
+.soft-trash .st-face {
+  all: unset;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  cursor: default;
+  border-radius: 999px;
+  font: 500 15px/1 var(--st-font);
+  letter-spacing: -0.005em;
+  color: var(--st-ink);
+}
+.soft-trash .st-face { pointer-events: none; }
+.soft-trash[data-phase='deleted'] .st-face { cursor: pointer; pointer-events: auto; }
+.soft-trash .st-row {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.soft-trash .st-row-done { gap: 14px; }
+.soft-trash .st-done-text { color: var(--st-ink-2); }
+.soft-trash .st-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--st-accent);
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.soft-trash .st-face:hover .st-undo,
+.soft-trash .st-face:focus-visible .st-undo { opacity: 0.72; }
+.soft-trash .st-face:focus,
+.soft-trash .st-face:focus-visible { outline: none; }
+.soft-trash .st-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.soft-trash .st-icon-undo { width: 18px; height: 18px; stroke-width: 1.8; }
+.soft-trash .st-lid { transform-box: view-box; transform-origin: 16.6px 6.05px; }
+.soft-trash .st-measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  font: 500 15px/1 var(--st-font);
+  white-space: nowrap;
+}
+.soft-trash .st-measure .st-row { display: inline-flex; align-items: center; gap: 8px; }
+.soft-trash .st-measure .st-row-done { gap: 14px; }
+.soft-trash .st-measure .st-undo { display: inline-flex; gap: 5px; }
+.soft-trash .st-measure .st-icon-undo { width: 18px; height: 18px; }
+.soft-trash .st-measure .st-icon { width: 20px; height: 20px; }
+.soft-trash .st-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Items: keyboard focus shows as a lift, never a ring. */
+.st-item { cursor: grab; outline: none; }
+.st-item:focus-visible { outline: none; }
