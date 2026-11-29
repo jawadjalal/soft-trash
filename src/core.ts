@@ -788,8 +788,12 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       c.y.snap(c.py - c.grabY);
       c.pvx *= Math.exp(-dt * 10);
       c.rot.target = clamp(c.pvx * 0.011, -11, 11);
-      // The pill draws the card in: it shrinks as it nears, so it never hides the pill.
-      c.s.target = 1.035 - 0.32 * prox.x;
+      // The pill draws the card in: it shrinks as it nears, and over the pill it is already
+      // its swallowed size, so the pill never balloons. Pulled back out, it grows as it leaves.
+      const sInside = Math.min(1, (H() * 0.95) / c.h, (widthFor('rest') * 0.4) / c.w);
+      const over = clamp(-gapOf(c) / (H() * 0.5), 0, 1);
+      const sNear = 1.035 - 0.32 * prox.x;
+      c.s.target = sNear + (sInside - sNear) * over;
     }
     if (c.mode === 'swallow' && (c.t > 0.55 || (c.t > 0.28 && Math.hypot(c.x.x - c.x.target, c.y.x) < 2.5))) {
       c.mode = 'digest';
