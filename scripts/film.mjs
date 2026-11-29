@@ -65,11 +65,12 @@ mouse = { ...c3 };
 await page.mouse.move(c3.x, c3.y);
 await page.mouse.down();
 await page.mouse.move(c3.x - 5, c3.y + 6); // past the drag threshold
-await move(c3.x - 30, c3.y + 34, 0.2, { fn: (t) => t * t }); // pre-roll: already moving on frame 0
-rec = true;
-await move(bin.x + 8, bin.y - 6, 0.6, { arc: -24, fn: easeOut });
+// Pre-roll (not saved): carry the card down onto the right side of the pill and let go.
+await move(bin.x + 58, bin.y - 10, 0.55, { arc: -16, fn: easeOut });
 await page.mouse.up();
-await hold(1.45); // swallow, digest, Deleted · Undo
+await hold(0.1);
+rec = true; // frame 0: the swallow is already happening
+await hold(1.6); // slides in, digests, Deleted · Undo
 const undoAt = center(await box('.bin .st-undo'));
 await move(undoAt.x, undoAt.y, 0.5, { arc: 14, fn: easeOut });
 await hold(0.2);

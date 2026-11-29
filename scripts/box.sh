@@ -19,6 +19,35 @@ case "${1:-}" in
     nohup node scripts/film.mjs "http://localhost:5180/?rec=1&film=1" out/film > film.log 2>&1 &
     echo "film started"
     ;;
+  compare)
+    F="$HOME/ff/node_modules/ffmpeg-static/ffmpeg"
+    ONLY=14,150 node scripts/film.mjs "http://localhost:5180/?rec=1&film=1" out/fl 2>&1 | tail -1
+    ONLY=14,150 node scripts/film.mjs "http://localhost:5180/?rec=1&film=1&theme=dark" out/fd 2>&1 | tail -1
+    mkdir -p out/cmp
+    "$F" -loglevel error -y -ss 0.3 -i ~/matteo-upload.mp4 -frames:v 1 -vf "crop=1700:560:300:780" out/cmp/m-rest.png
+    "$F" -loglevel error -y -ss 3.2 -i ~/matteo-upload.mp4 -frames:v 1 -vf "crop=1700:700:300:690" out/cmp/m-mid.png
+    "$F" -loglevel error -y -i out/fl/00150.jpg -vf "crop=1700:560:110:426" out/cmp/o-rest.png
+    "$F" -loglevel error -y -i out/fl/00014.jpg -vf "crop=1700:700:110:356" out/cmp/o-mid.png
+    "$F" -loglevel error -y -i out/fd/00150.jpg -vf "crop=1700:560:110:426" out/cmp/d-rest.png
+    "$F" -loglevel error -y -i out/fd/00014.jpg -vf "crop=1700:700:110:356" out/cmp/d-mid.png
+    D="$PWD/out/cmp"
+    node scripts/compare.mjs out/compare.jpg "[[{\"src\":\"$D/m-rest.png\",\"label\":\"Matteo\"},{\"src\":\"$D/o-rest.png\",\"label\":\"Soft trash\"}],[{\"src\":\"$D/m-mid.png\",\"label\":\"\"},{\"src\":\"$D/o-mid.png\",\"label\":\"\"}]]"
+    BG=#0f1012 node scripts/compare.mjs out/dark.jpg "[[{\"src\":\"$D/d-rest.png\",\"label\":\"\"},{\"src\":\"$D/d-mid.png\",\"label\":\"\"}]]"
+    ls -la out/compare.jpg out/dark.jpg
+    ;;
+  compare2)
+    F="$HOME/ff/node_modules/ffmpeg-static/ffmpeg"
+    ONLY=3,150 node scripts/film.mjs "http://localhost:5180/?rec=1&film=1" out/fl 2>&1 | tail -1
+    ONLY=3,150 node scripts/film.mjs "http://localhost:5180/?rec=1&film=1&theme=dark" out/fd 2>&1 | tail -1
+    mkdir -p out/cmp
+    "$F" -loglevel error -y -ss 3.2 -i ~/matteo-upload.mp4 -frames:v 1 -vf "crop=1900:700:150:690" out/cmp/m-mid.png
+    "$F" -loglevel error -y -i out/fl/00003.jpg -vf "crop=1900:700:10:356" out/cmp/o-mid.png
+    "$F" -loglevel error -y -i out/fd/00003.jpg -vf "crop=1900:700:10:356" out/cmp/d-mid.png
+    "$F" -loglevel error -y -i out/fd/00150.jpg -vf "crop=1900:560:10:426" out/cmp/d-rest.png
+    D="$PWD/out/cmp"
+    node scripts/compare.mjs out/compare-mid.jpg "[[{\"src\":\"$D/m-mid.png\",\"label\":\"Matteo\"},{\"src\":\"$D/o-mid.png\",\"label\":\"Soft trash\"}]]"
+    BG=#0f1012 node scripts/compare.mjs out/dark2.jpg "[[{\"src\":\"$D/d-rest.png\",\"label\":\"\"},{\"src\":\"$D/d-mid.png\",\"label\":\"\"}]]"
+    ;;
   stills)
     ONLY="${2:-0}" node scripts/film.mjs "http://localhost:5180/?rec=1&film=1" out/fs 2>&1 | tail -3
     ;;

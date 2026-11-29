@@ -224,7 +224,7 @@ interface Card {
 
 const N = 144; // membrane points
 const EXT = 520; // half-size of the drawing area around the pill
-const MARGIN = 7; // membrane padding around a card
+const MARGIN = 10; // membrane padding around a card (the shell covers about half of it)
 
 export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {}): SoftTrash {
   const opt = {
@@ -256,21 +256,25 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   };
   const back = svg('st-layer st-back');
   back.innerHTML = `<defs>
-<filter id="st-sh-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-<filter id="st-sh2-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
-<linearGradient id="st-body-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-body-top"/><stop offset="1" class="st-body-bottom"/></linearGradient>
+<filter id="st-sh-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="st-sh2-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+<linearGradient id="st-well-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-well-top"/><stop offset="1" class="st-well-bottom"/></linearGradient>
 </defs>
-<path class="st-shadow" filter="url(#st-sh-${uid})"/><path class="st-contact" filter="url(#st-sh2-${uid})"/><path class="st-body" fill="url(#st-body-${uid})"/>`;
+<path class="st-shadow" filter="url(#st-sh-${uid})"/><path class="st-contact" filter="url(#st-sh2-${uid})"/><path class="st-well" fill="url(#st-well-${uid})"/><path class="st-fill"/>`;
   const carrier = document.createElement('div');
   carrier.className = 'st-carrier';
   const front = svg('st-layer st-front');
   front.innerHTML = `<defs>
 <clipPath id="st-clip-${uid}"><path class="st-clip"/></clipPath>
+<filter id="st-in-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
 <linearGradient id="st-milk-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-milk-top"/><stop offset="1" class="st-milk-bottom"/></linearGradient>
+<linearGradient id="st-shell-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-shell-top"/><stop offset="1" class="st-shell-bottom"/></linearGradient>
+<linearGradient id="st-hair-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-hair-top"/><stop offset="1" class="st-hair-bottom"/></linearGradient>
 </defs>
 <path class="st-milk" fill="url(#st-milk-${uid})"/>
-<g clip-path="url(#st-clip-${uid})"><path class="st-rim"/><path class="st-rim-low"/></g>
-<path class="st-edge"/>`;
+<g clip-path="url(#st-clip-${uid})"><path class="st-inset" filter="url(#st-in-${uid})"/></g>
+<path class="st-hair" stroke="url(#st-hair-${uid})"/>
+<path class="st-shell" stroke="url(#st-shell-${uid})"/>`;
 
   const face = document.createElement('button');
   face.type = 'button';
@@ -294,12 +298,13 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const q = (root: Element, s: string) => root.querySelector(s) as SVGPathElement;
   const pShadow = q(back, '.st-shadow');
   const pContact = q(back, '.st-contact');
-  const pBody = q(back, '.st-body');
+  const pBody = q(back, '.st-well');
+  const pFill = q(back, '.st-fill');
   const pClip = q(front, '.st-clip');
   const pMilk = q(front, '.st-milk');
-  const pRim = q(front, '.st-rim');
-  const pRimLow = q(front, '.st-rim-low');
-  const pEdge = q(front, '.st-edge');
+  const pRim = q(front, '.st-inset');
+  const pRimLow = q(front, '.st-hair');
+  const pEdge = q(front, '.st-shell');
 
   /* ---- sizes ---- */
   const H = () => host.clientHeight || 56;
@@ -324,6 +329,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   if (typeof document !== 'undefined' && document.fonts?.ready) document.fonts.ready.then(() => { measure(); kick(); });
 
   const padX = () => H() * 0.5;
+  const shell = parseFloat(getComputedStyle(host).getPropertyValue('--st-shell')) || 2.7;
   const widthFor = (p: 'rest' | 'armed' | 'done') => Math.max(H() * 2.2, labelW[p] + padX() * 2);
 
   /* ---- state ---- */
@@ -334,6 +340,8 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const prox = new Spring(0, 0, 300, 0.9);
   const engulf = new Spring(0, 0, 260, 0.95);
   const lidOpen = new Spring(0, 0, 420, 0.45);
+  // Signature: the well darkens a step while the trash holds something, and clears when it is emptied.
+  const full = new Spring(0, 0, 90, 1);
   const fRest = new Fade(1);
   const fDone = new Fade(0);
   const fFace = new Fade(1, 0.18);
@@ -395,7 +403,8 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const computeTargets = () => {
     const h = H();
     const sq = squeeze.x;
-    stR = (h / 2) * (1 - sq * 0.55);
+    // The path is the centre line of the white shell, so the outer edge sits at h/2.
+    stR = (h / 2 - shell) * (1 - sq * 0.55);
     const w = pillW.x * (1 + sq * 0.22) * (1 + prox.x * 0.035);
     stA = Math.max(0, w / 2 - stR);
     stR *= 1 + prox.x * 0.05;
@@ -474,7 +483,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       op: 1, mode: 'drag', t: 0, grabX: 0, grabY: 0, pointerId: -1,
       px: r.x, py: r.y, pvx: 0, lastPT: 0, sIn: 1, launched: false,
     };
-    c.sIn = Math.min(1, (H() * 1.45) / r.h, (pillW.x * 0.5) / r.w);
+    c.sIn = Math.min(1, (H() * 1.25) / r.h, (pillW.x * 0.5) / r.w);
     clone.addEventListener('pointerdown', (e) => grabCard(c, e));
     el.style.visibility = 'hidden';
     el.dataset.st = 'away';
@@ -654,11 +663,15 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const swallow = (c: Card) => {
     c.mode = 'swallow';
     c.t = 0;
-    c.x.target = 0; c.y.target = 0;
-    c.x.k = c.y.k = 240; c.x.z = c.y.z = 0.62;
-    c.sIn = Math.min(1, (H() * 1.45) / c.h, (widthFor('rest') * 0.55) / c.w);
-    c.s.target = c.sIn; c.s.k = 260; c.s.z = 0.6;
-    c.rot.target = 0;
+    // It lands where it falls, a little to the side, and tilts into the well.
+    const W = widthFor('rest');
+    const side = Math.sign(c.x.x) || 1;
+    c.x.target = clamp(c.x.x, -W * 0.26, W * 0.26);
+    c.y.target = 0;
+    c.x.k = c.y.k = 240; c.x.z = c.y.z = 0.66;
+    c.sIn = Math.min(1, (H() * 0.95) / c.h, (W * 0.4) / c.w);
+    c.s.target = c.sIn; c.s.k = 260; c.s.z = 0.62;
+    c.rot.target = -side * 7;
     engulf.target = 1;
     setPhase('swallowing');
   };
@@ -686,6 +699,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
 
   const deleted = (c: Card) => {
     c.mode = 'gone';
+    engulf.snap(0);
     c.clone.style.display = 'none';
     if (active === c) active = null;
     last = c;
@@ -777,15 +791,17 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       // The pill draws the card in: it shrinks as it nears, so it never hides the pill.
       c.s.target = 1.035 - 0.32 * prox.x;
     }
-    if (c.mode === 'swallow' && (c.t > 0.62 || (c.t > 0.3 && Math.hypot(c.x.x, c.y.x) < 2.5))) {
+    if (c.mode === 'swallow' && (c.t > 0.55 || (c.t > 0.28 && Math.hypot(c.x.x - c.x.target, c.y.x) < 2.5))) {
       c.mode = 'digest';
       c.t = 0;
+      c.x.target = 0; c.x.k = 70; c.x.z = 0.95; // slides along the well to the middle
+      c.rot.target = 0; c.rot.k = 120; c.rot.z = 0.8;
       c.s.target = c.sIn * 0.3;
-      c.s.k = 140; c.s.z = 0.9;
-      squeeze.v += 3.4;
+      c.s.k = 90; c.s.z = 0.95;
+      squeeze.v += 2;
     }
     if (c.mode === 'digest') {
-      c.op = clamp(1 - (c.t - 0.1) / 0.26, 0, 1);
+      c.op = clamp(1 - (c.t - 0.2) / 0.32, 0, 1);
       if (c.op <= 0) { deleted(c); return; }
     }
     if (c.mode === 'spit') {
@@ -829,6 +845,8 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     pShadow.setAttribute('d', d);
     pContact.setAttribute('d', d);
     pBody.setAttribute('d', d);
+    pFill.setAttribute('d', d);
+    pFill.style.opacity = clamp(full.x, 0, 1).toFixed(3);
     pClip.setAttribute('d', d);
     pMilk.setAttribute('d', d);
     pRim.setAttribute('d', d);
@@ -886,6 +904,9 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     fRest.set(p === 'deleted' ? 0 : 1);
     fDone.set(p === 'deleted' ? 1 : 0);
     const inside = c && (c.mode === 'swallow' || c.mode === 'digest' || (c.mode === 'spit' && !c.launched));
+    // Holding a file, the pill stretches wider instead of ballooning.
+    if (inside) pillW.target *= 1.14;
+    full.target = inside || p === 'deleted' ? 1 : 0;
     fFace.set(inside ? 0 : Math.round((1 - cover) * 20) / 20);
     lidOpen.target = p === 'armed' || p === 'swallowing' ? 1 : 0;
     host.style.setProperty('--st-armed', prox.x.toFixed(3));
@@ -906,7 +927,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       n++;
       const h = SUB;
       if (active) stepCard(active, h);
-      pillW.step(h); squeeze.step(h); lean.x.step(h); lean.y.step(h); prox.step(h); engulf.step(h); lidOpen.step(h);
+      pillW.step(h); squeeze.step(h); lean.x.step(h); lean.y.step(h); prox.step(h); engulf.step(h); lidOpen.step(h); full.step(h);
       fRest.step(h); fDone.step(h); fFace.step(h);
       if (n % 2 === 1) {
         // Card shape for the field (local, scaled).
@@ -920,12 +941,14 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
           cardShape.hy = (a.h * s) / 2 + m;
           const minH = Math.min(cardShape.hx, cardShape.hy);
           // Rounder while it leaves, so the neck reads as a drop, not a sock.
-          cardShape.rc = Math.min(Math.max(a.radius * s + m, minH * (a.mode === 'spit' && a.launched ? 0.75 : 0.3)), minH);
+          const e = clamp(engulf.x, 0, 1);
+          // Inside, the card reads through the membrane as one smooth arc, never its corners.
+          const rcOut = Math.max(a.radius * s + m, minH * (a.mode === 'spit' && a.launched ? 0.75 : 0.45));
+          cardShape.rc = Math.min(rcOut + (minH - rcOut) * e, minH);
           const r = (a.rot.x * Math.PI) / 180;
           cardShape.cos = Math.cos(r); cardShape.sin = Math.sin(r);
-          const e = clamp(engulf.x, 0, 1);
           reach = 6 + prox.x * 30 + e * 600;
-          fieldK = 8 + prox.x * 26 + e * 14;
+          fieldK = 8 + prox.x * 26 + e * 26;
         } else {
           cardShape.on = false;
         }
@@ -946,7 +969,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     render();
 
     // Sleep when nothing moves.
-    let still = !active && pillW.settled && squeeze.settled && prox.settled && lidOpen.settled && fRest.t >= 1 && fDone.t >= 1 && fFace.t >= 1;
+    let still = !active && pillW.settled && squeeze.settled && prox.settled && lidOpen.settled && full.settled && fRest.t >= 1 && fDone.t >= 1 && fFace.t >= 1;
     if (still) for (let i = 0; i < N; i++) if (Math.abs(vx[i]) + Math.abs(vy[i]) > 0.02 || Math.abs(px[i] - tx[i]) > 0.05) { still = false; break; }
     if (still && undoLeft <= 0) { tickers.delete(tick); sleeping = true; }
   };

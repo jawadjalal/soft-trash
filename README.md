@@ -13,7 +13,7 @@ Inspired by [@matteodotsui](https://x.com/matteodotsui)'s "Exploring the softer 
 ## How it works
 
 - The membrane is a ring of 144 spring points. Each frame, every point gets a target on the outline of a smooth union of two signed distance fields: the pill (a stadium) and the card (a rotated rounded box).
-- Targets come from marching out along each point's normal to the first exit of that field. The union only reaches a short way onto the card while you hover, so the pill reaches up and grabs the edge, then wraps the whole card once you let go.
+- Targets come from marching out along each point's normal to the first exit of that field. The union only reaches a short way onto the card while you hover, so the pill reaches up and grabs the edge. Once you let go, the card lands where it fell, tilts into the well and slides to the middle as it digests. The pill stretches wider and bulges in one smooth arc around it.
 - The points chase their targets on damped springs with neighbour smoothing, on a fixed 240 Hz substep. So the outline lags, necks, stretches and wobbles. Nothing is keyframed.
 - It is drawn as one closed Catmull-Rom SVG path, so the edges stay crisp at any zoom. There is no blur-and-contrast "goo" filter.
 - The card you drag is cloned and drawn between the membrane's body and its milky front layer. The part of the card inside the membrane reads as inside.
@@ -77,7 +77,7 @@ document.querySelectorAll('.card').forEach((el, i) => trash.attach(el as HTMLEle
 
 ## Theming
 
-Colours are CSS variables on `.soft-trash` (`--st-body-top`, `--st-milk-top`, `--st-rim`, `--st-accent` …). It reads the Captain tokens (`--captain-ink`, `--captain-danger`, `--captain-font`) when they are present, and has a dark theme under `.dark` or `[data-theme="dark"]`.
+The pill is a white shell drawn as a stroke along the spring outline, around an inset well. While the trash holds something, the well darkens a step, and it clears on undo or commit. Colours are CSS variables on `.soft-trash`: `--st-shell` (thickness), `--st-shell-top/bottom`, `--st-well-top/bottom`, `--st-milk-top/bottom` (the layer over a swallowed card), `--st-full` (the filled tint), `--st-inset`, `--st-shadow` and `--st-accent`. It reads the Captain tokens (`--captain-ink`, `--captain-danger`, `--captain-font`) when they are present. A dark theme (graphite shell with a top rim light) applies under `.dark` or `[data-theme="dark"]`; the demo follows your system setting or `?theme=dark`.
 
 ## Caveats
 

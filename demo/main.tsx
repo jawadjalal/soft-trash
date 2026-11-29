@@ -6,6 +6,8 @@ import './demo.css';
 const params = new URLSearchParams(location.search);
 const REC = params.has('rec');
 const FILM = params.has('film') || REC;
+const DARK = params.get('theme') === 'dark' || (!params.has('theme') && !REC && matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.classList.toggle('dark', DARK);
 const COPY = params.get('variant') === 'copy';
 const ICON_COPY = `<svg class="st-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 4.6V4.4c0-.8-.6-1.4-1.4-1.4H4.4C3.6 3 3 3.6 3 4.4v7.2c0 .8.6 1.4 1.4 1.4h.2"/></svg>`;
 if (REC) {

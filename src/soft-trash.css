@@ -1,35 +1,42 @@
 /* Soft trash. Reads Captain tokens when present; every value has a fallback. */
 :where(.soft-trash) {
   --st-height: 56px;
-  --st-ground: var(--captain-ground, #f4f3f0);
-  --st-body-top: #f7f6f3;
-  --st-body-bottom: #e9e6e0;
-  --st-milk-top: rgba(246, 245, 241, 0.36);
-  --st-milk-bottom: rgba(236, 233, 227, 0.44);
-  --st-rim: rgba(255, 255, 255, 0.95);
-  --st-rim-low: rgba(120, 104, 84, 0.10);
-  --st-edge: rgba(60, 48, 36, 0.10);
-  --st-shadow: rgba(70, 54, 38, 0.20);
-  --st-contact: rgba(70, 54, 38, 0.10);
-  --st-ink: var(--captain-ink, #1d1b19);
-  --st-ink-2: var(--captain-ink-2, #6b6660);
-  --st-accent: var(--captain-danger, #c4321f);
-  --st-card-shadow: 0 1px 1px rgba(40, 30, 20, 0.06), 0 14px 30px -10px rgba(40, 30, 20, 0.28);
+  --st-shell: 2.7px;
+  --st-shell-top: #ffffff;
+  --st-shell-bottom: #f7f8fa;
+  --st-well-top: #e3e5e8;
+  --st-well-bottom: #e9ebee;
+  --st-milk-top: rgba(227, 229, 232, 0.42);
+  --st-milk-bottom: rgba(233, 235, 238, 0.5);
+  --st-inset: rgba(18, 20, 24, 0.12);
+  --st-hair-top: rgba(18, 20, 24, 0.05);
+  --st-hair-bottom: rgba(18, 20, 24, 0.09);
+  --st-full: rgba(18, 20, 24, 0.055);
+  --st-shadow: rgba(18, 20, 24, 0.12);
+  --st-contact: rgba(18, 20, 24, 0.09);
+  --st-ink: var(--captain-ink, #14161a);
+  --st-ink-2: var(--captain-ink-2, #5d636d);
+  --st-accent: var(--captain-danger, #d03a26);
+  --st-card-shadow: 0 1px 1px rgba(16, 24, 40, 0.06), 0 16px 32px -12px rgba(16, 24, 40, 0.3);
   --st-font: var(--captain-font, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif);
 }
 :where(.dark, [data-theme='dark']) :where(.soft-trash) {
-  --st-body-top: #2b2a28;
-  --st-body-bottom: #222120;
-  --st-milk-top: rgba(43, 42, 40, 0.4);
-  --st-milk-bottom: rgba(34, 33, 32, 0.48);
-  --st-rim: rgba(255, 255, 255, 0.16);
-  --st-rim-low: rgba(0, 0, 0, 0.3);
-  --st-edge: rgba(0, 0, 0, 0.5);
-  --st-shadow: rgba(0, 0, 0, 0.5);
-  --st-contact: rgba(0, 0, 0, 0.4);
-  --st-ink: var(--captain-ink, #eceae6);
-  --st-ink-2: var(--captain-ink-2, #a8a39c);
-  --st-accent: var(--captain-danger, #ff8a75);
+  --st-shell-top: #3b3e44;
+  --st-shell-bottom: #2a2c30;
+  --st-well-top: #17191c;
+  --st-well-bottom: #1d1f23;
+  --st-milk-top: rgba(23, 25, 28, 0.45);
+  --st-milk-bottom: rgba(29, 31, 35, 0.52);
+  --st-inset: rgba(0, 0, 0, 0.55);
+  --st-hair-top: rgba(255, 255, 255, 0.22);
+  --st-hair-bottom: rgba(255, 255, 255, 0.03);
+  --st-full: rgba(0, 0, 0, 0.32);
+  --st-shadow: rgba(0, 0, 0, 0.55);
+  --st-contact: rgba(0, 0, 0, 0.5);
+  --st-ink: var(--captain-ink, #eef0f3);
+  --st-ink-2: var(--captain-ink-2, #9aa0a9);
+  --st-accent: var(--captain-danger, #ff7a66);
+  --st-card-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
 }
 
 .soft-trash {
@@ -50,15 +57,21 @@
   overflow: visible;
   pointer-events: none;
 }
-.soft-trash .st-shadow { fill: var(--st-shadow); transform: translateY(7px); }
-.soft-trash .st-contact { fill: var(--st-contact); transform: translateY(1.5px); }
-.soft-trash .st-body-top { stop-color: var(--st-body-top); }
-.soft-trash .st-body-bottom { stop-color: var(--st-body-bottom); }
+/* The path is the centre line of the shell: a stroke of 2x --st-shell, half inside, half outside. */
+.soft-trash .st-shadow { fill: var(--st-shadow); stroke: var(--st-shadow); stroke-width: calc(var(--st-shell) * 2); transform: translateY(9px); }
+.soft-trash .st-contact { fill: var(--st-contact); stroke: var(--st-contact); stroke-width: calc(var(--st-shell) * 2 + 1px); transform: translateY(1px); }
+.soft-trash .st-well-top { stop-color: var(--st-well-top); }
+.soft-trash .st-well-bottom { stop-color: var(--st-well-bottom); }
 .soft-trash .st-milk-top { stop-color: var(--st-milk-top); }
 .soft-trash .st-milk-bottom { stop-color: var(--st-milk-bottom); }
-.soft-trash .st-rim { fill: none; stroke: var(--st-rim); stroke-width: 7px; }
-.soft-trash .st-rim-low { fill: none; stroke: var(--st-rim-low); stroke-width: 3px; transform: translateY(-2.5px); }
-.soft-trash .st-edge { fill: none; stroke: var(--st-edge); stroke-width: 1px; }
+.soft-trash .st-shell-top { stop-color: var(--st-shell-top); }
+.soft-trash .st-shell-bottom { stop-color: var(--st-shell-bottom); }
+.soft-trash .st-inset { fill: none; stroke: var(--st-inset); stroke-width: calc(var(--st-shell) * 2 + 5px); transform: translateY(2.5px); }
+.soft-trash .st-hair-top { stop-color: var(--st-hair-top); }
+.soft-trash .st-hair-bottom { stop-color: var(--st-hair-bottom); }
+.soft-trash .st-fill { fill: var(--st-full); opacity: 0; }
+.soft-trash .st-hair { fill: none; stroke-width: calc(var(--st-shell) * 2 + 1.2px); stroke-linejoin: round; }
+.soft-trash .st-shell { fill: none; stroke-width: calc(var(--st-shell) * 2); stroke-linejoin: round; }
 
 .soft-trash .st-carrier {
   position: absolute;
@@ -94,8 +107,8 @@
   place-items: center;
   cursor: default;
   border-radius: 999px;
-  font: 500 15px/1 var(--st-font);
-  letter-spacing: -0.005em;
+  font: 600 15px/1 var(--st-font);
+  letter-spacing: -0.012em;
   color: var(--st-ink);
 }
 .soft-trash .st-face { pointer-events: none; }
@@ -108,7 +121,7 @@
   white-space: nowrap;
 }
 .soft-trash .st-row-done { gap: 14px; }
-.soft-trash .st-done-text { color: var(--st-ink-2); }
+.soft-trash .st-done-text { color: var(--st-ink-2); font-weight: 500; }
 .soft-trash .st-undo {
   display: inline-flex;
   align-items: center;
@@ -136,7 +149,8 @@
   position: absolute;
   visibility: hidden;
   pointer-events: none;
-  font: 500 15px/1 var(--st-font);
+  font: 600 15px/1 var(--st-font);
+  letter-spacing: -0.012em;
   white-space: nowrap;
 }
 .soft-trash .st-measure .st-row { display: inline-flex; align-items: center; gap: 8px; }
