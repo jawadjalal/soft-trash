@@ -8,7 +8,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 const url = process.argv[2] ?? 'http://localhost:5180/?rec=1&film=1';
 const out = process.argv[3] ?? 'out/film';
 const FPS = 30;
-const CH = Number(process.env.CH ?? 132);
+const CH = Number(process.env.CH ?? 120);
 const DSF = 1080 / CH;
 const CW = 1920 / DSF;
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',').map(Number)) : null; // stills mode
@@ -142,7 +142,7 @@ await page.evaluate(() => document.getElementById('keycap')?.classList.remove('o
 // End card: the install command, held.
 await page.evaluate(() => document.body.classList.add('end'));
 endCard = true;
-await hold(4);
+await hold(2.5);
 
 await browser.close();
 console.error('crop', CW.toFixed(1), 'x', CH, 'css px; max lift', worst.lift.toFixed(3), '@', worst.liftAt, '; max width', worst.w.toFixed(1), '@', worst.wAt);
