@@ -22,6 +22,15 @@ case "${1:-}" in
   stills)
     ONLY="${2:-0}" node scripts/film.mjs "http://localhost:5180/?rec=1&film=1" out/fs 2>&1 | tail -3
     ;;
+  encode)
+    F="$HOME/ff/node_modules/ffmpeg-static/ffmpeg"
+    ls -la "$F"
+    "$F" -y -hide_banner -loglevel error -framerate 30 -i out/film/%05d.jpg \
+      -vf "scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p" -c:v libx264 -preset slow -crf 15 \
+      -movflags +faststart out/soft-trash.mp4
+    ls -la out/soft-trash.mp4
+    "$F" -hide_banner -i out/soft-trash.mp4 2>&1 | grep -E "Duration|Stream" || true
+    ;;
   shots)
     rm -rf out
     CHROMIUM= node scripts/shots.mjs "http://localhost:5180/?rec=1" out/s2 trash >&2

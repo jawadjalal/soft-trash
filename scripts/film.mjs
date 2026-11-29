@@ -87,7 +87,7 @@ const live = await page.locator('.bin .st-card').boundingBox();
 const grab = center(live);
 await move(grab.x, grab.y, 0.1, { fn: easeOut });
 await page.mouse.down(); await frame();
-await move(grab.x - 60, grab.y - 120, 0.85, { arc: 18 });
+await move(grab.x - 50, grab.y - 200, 1.0, { arc: 18 });
 await hold(0.15);
 await page.mouse.up();
 await hold(1.1);

@@ -876,7 +876,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     }
     if (c && c.mode === 'drag') setPhase(prox.target > 0.55 ? 'armed' : 'rest');
     // How much the card covers the label (0..1).
-    const cover = c && (c.mode === 'drag' || c.mode === 'return') ? clamp(-gapOf(c) / (H() * 0.25), 0, 1) : 0;
+    const cover = c && (c.mode === 'drag' || c.mode === 'return' || (c.mode === 'spit' && c.launched)) ? clamp(-gapOf(c) / (H() * 0.25), 0, 1) : 0;
 
     // Labels and width.
     const p = phase;
