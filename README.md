@@ -59,7 +59,7 @@ document.querySelectorAll('.card').forEach((el, i) => trash.attach(el as HTMLEle
 | Option | Default | |
 |---|---|---|
 | `label` | `"Trash"` | Pill label at rest |
-| `armedLabel` | `"Release to delete"` | While a card hovers close enough to drop |
+| `armedLabel` | `"Drop to delete"` | While a card hovers close enough to drop |
 | `deletedLabel` / `undoLabel` | `"Deleted"` / `"Undo"` | After a swallow |
 | `icon` | hand-drawn trash can | SVG markup; the default lid opens as a card nears |
 | `undoTimeout` | `6000` | ms that undo stays available; `0` keeps it until the next delete |

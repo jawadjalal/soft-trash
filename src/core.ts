@@ -229,7 +229,7 @@ const MARGIN = 10; // membrane padding around a card (the shell covers about hal
 export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {}): SoftTrash {
   const opt = {
     label: 'Trash',
-    armedLabel: 'Release to delete',
+    armedLabel: 'Drop to delete',
     deletedLabel: 'Deleted',
     undoLabel: 'Undo',
     undoTimeout: 6000,

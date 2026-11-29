@@ -67,7 +67,7 @@ function Cursor() {
 
 function App() {
   const [gone, setGone] = useState<string[]>([]);
-  const trash = useSoftTrash(COPY ? { label: 'Copy', armedLabel: 'Release to copy', deletedLabel: 'Copied', undoLabel: '', icon: ICON_COPY } : {
+  const trash = useSoftTrash(COPY ? { label: 'Copy', armedLabel: 'Drop to copy', deletedLabel: 'Copied', undoLabel: '', icon: ICON_COPY } : {
     onCommit: (it) => setGone((g) => [...g, it.id]),
   });
   const files = COPY ? [] : FILES.filter((f) => !gone.includes(f.id));
