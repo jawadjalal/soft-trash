@@ -1,19 +1,20 @@
 /* Soft trash. Reads Captain tokens when present; every value has a fallback. */
 :where(.soft-trash) {
   --st-height: 56px;
-  --st-shell: 2.7px;
+  --st-shell: 2.2px;
   --st-shell-top: #ffffff;
   --st-shell-bottom: #f7f8fa;
-  --st-well-top: #e3e5e8;
-  --st-well-bottom: #e9ebee;
-  --st-milk-top: rgba(227, 229, 232, 0.42);
-  --st-milk-bottom: rgba(233, 235, 238, 0.5);
-  --st-inset: rgba(18, 20, 24, 0.12);
-  --st-hair-top: rgba(18, 20, 24, 0.05);
-  --st-hair-bottom: rgba(18, 20, 24, 0.09);
-  --st-full: rgba(18, 20, 24, 0.055);
-  --st-shadow: rgba(18, 20, 24, 0.12);
-  --st-contact: rgba(18, 20, 24, 0.09);
+  --st-well-top: #e4e6e9;
+  --st-well-bottom: #e8eaed;
+  --st-milk-top: rgba(230, 232, 235, 0.6);
+  --st-milk-bottom: rgba(234, 236, 239, 0.66);
+  --st-inset: rgba(18, 22, 30, 0.12);
+  --st-hair-top: rgba(18, 22, 30, 0.04);
+  --st-hair-bottom: rgba(18, 22, 30, 0.11);
+  --st-full: rgba(18, 22, 30, 0.05);
+  --st-shadow: rgba(18, 22, 30, 0.14);
+  --st-contact: rgba(18, 22, 30, 0.1);
+  --st-inside-shadow: 0 1px 2px rgba(18, 22, 30, 0.14), 0 4px 10px -2px rgba(18, 22, 30, 0.2);
   --st-ink: var(--captain-ink, #14161a);
   --st-ink-2: var(--captain-ink-2, #5d636d);
   --st-accent: var(--captain-danger, #d03a26);
@@ -37,6 +38,7 @@
   --st-ink-2: var(--captain-ink-2, #9aa0a9);
   --st-accent: var(--captain-danger, #ff7a66);
   --st-card-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
+  --st-inside-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 10px -2px rgba(0, 0, 0, 0.5);
 }
 
 .soft-trash {
@@ -58,7 +60,7 @@
   pointer-events: none;
 }
 /* The path is the centre line of the shell: a stroke of 2x --st-shell, half inside, half outside. */
-.soft-trash .st-shadow { fill: var(--st-shadow); stroke: var(--st-shadow); stroke-width: calc(var(--st-shell) * 2); transform: translateY(9px); }
+.soft-trash .st-shadow { fill: var(--st-shadow); stroke: var(--st-shadow); stroke-width: calc(var(--st-shell) * 2); transform: translateY(10px) scale(0.97); transform-box: fill-box; transform-origin: center; }
 .soft-trash .st-contact { fill: var(--st-contact); stroke: var(--st-contact); stroke-width: calc(var(--st-shell) * 2 + 1px); transform: translateY(1px); }
 .soft-trash .st-well-top { stop-color: var(--st-well-top); }
 .soft-trash .st-well-bottom { stop-color: var(--st-well-bottom); }
@@ -66,7 +68,7 @@
 .soft-trash .st-milk-bottom { stop-color: var(--st-milk-bottom); }
 .soft-trash .st-shell-top { stop-color: var(--st-shell-top); }
 .soft-trash .st-shell-bottom { stop-color: var(--st-shell-bottom); }
-.soft-trash .st-inset { fill: none; stroke: var(--st-inset); stroke-width: calc(var(--st-shell) * 2 + 5px); transform: translateY(2.5px); }
+.soft-trash .st-inset { fill: none; stroke: var(--st-inset); stroke-width: calc(var(--st-shell) * 2 + 7px); transform: translateY(3.5px); }
 .soft-trash .st-hair-top { stop-color: var(--st-hair-top); }
 .soft-trash .st-hair-bottom { stop-color: var(--st-hair-bottom); }
 .soft-trash .st-fill { fill: var(--st-full); opacity: 0; }
@@ -95,6 +97,8 @@
   transition: box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .soft-trash .st-card.st-lifted { box-shadow: var(--st-card-shadow); cursor: grabbing; }
+/* Inside the pill the card lies on the floor of the well, under the membrane. */
+.soft-trash .st-card.st-inside { box-shadow: var(--st-inside-shadow); filter: saturate(0.75); }
 
 .soft-trash .st-face {
   all: unset;

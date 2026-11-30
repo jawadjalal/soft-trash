@@ -48,6 +48,23 @@ case "${1:-}" in
     node scripts/compare.mjs out/compare-mid.jpg "[[{\"src\":\"$D/m-mid.png\",\"label\":\"Matteo\"},{\"src\":\"$D/o-mid.png\",\"label\":\"Soft trash\"}]]"
     BG=#0f1012 node scripts/compare.mjs out/dark2.jpg "[[{\"src\":\"$D/d-rest.png\",\"label\":\"\"},{\"src\":\"$D/d-mid.png\",\"label\":\"\"}]]"
     ;;
+  side)
+    # Side by side with Matteo at the same pill size (his pill: 390px tall at 1079,1049 in 2160x2160).
+    # OURS=<mp4> TIMES="t0 t1 t2" (ours) MT="t0 t1 t2" (his) OUT=<jpg>. Ours: pill 504px at 960,648 in 1080p.
+    F="$HOME/ff/node_modules/ffmpeg-static/ffmpeg"
+    mkdir -p out/side; i=0
+    set -- $TIMES; o0=$1; o1=$2; o2=$3
+    set -- $MT; m0=$1; m1=$2; m2=$3
+    for pair in "$m0 $o0" "$m1 $o1" "$m2 $o2"; do
+      set -- $pair
+      "$F" -loglevel error -y -ss "$1" -i ~/media/matteo-upload.mp4 -frames:v 1 -vf "crop=1400:740:379:642" out/side/m$i.png
+      "$F" -loglevel error -y -ss "$2" -i "$OURS" -frames:v 1 -vf "scale=1486:836,crop=1400:740:43:94" out/side/o$i.png
+      i=$((i+1))
+    done
+    D="$PWD/out/side"
+    node scripts/compare.mjs "$OUT" "[[{\"src\":\"$D/m0.png\",\"label\":\"Matteo\"},{\"src\":\"$D/o0.png\",\"label\":\"Soft trash\"}],[{\"src\":\"$D/m1.png\",\"label\":\"\"},{\"src\":\"$D/o1.png\",\"label\":\"\"}],[{\"src\":\"$D/m2.png\",\"label\":\"\"},{\"src\":\"$D/o2.png\",\"label\":\"\"}]]"
+    ls -la "$OUT"
+    ;;
   stills)
     ONLY="${2:-0}" node scripts/film.mjs "http://localhost:5180/?rec=1&film=1" out/fs 2>&1 | tail -3
     ;;

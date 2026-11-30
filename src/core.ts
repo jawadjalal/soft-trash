@@ -256,7 +256,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   };
   const back = svg('st-layer st-back');
   back.innerHTML = `<defs>
-<filter id="st-sh-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="st-sh-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
 <filter id="st-sh2-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
 <linearGradient id="st-well-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-well-top"/><stop offset="1" class="st-well-bottom"/></linearGradient>
 </defs>
@@ -266,7 +266,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const front = svg('st-layer st-front');
   front.innerHTML = `<defs>
 <clipPath id="st-clip-${uid}"><path class="st-clip"/></clipPath>
-<filter id="st-in-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<filter id="st-in-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
 <linearGradient id="st-milk-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-milk-top"/><stop offset="1" class="st-milk-bottom"/></linearGradient>
 <linearGradient id="st-shell-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-shell-top"/><stop offset="1" class="st-shell-bottom"/></linearGradient>
 <linearGradient id="st-hair-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-hair-top"/><stop offset="1" class="st-hair-bottom"/></linearGradient>
@@ -388,7 +388,9 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   };
 
   /** How far the membrane may lift off the pill, as a share of its height. */
-  const REACH_CAP = 0.3;
+  const REACH_CAP = 0.34;
+  /** A swallowed card is a little taller than the pill, so the pill bulges evenly above and below it. */
+  const sInFor = (w: number, h: number) => Math.min(1, (H() * 1.15) / h, (widthFor('rest') * 0.5) / w);
   /** The membrane field: negative inside. */
   let fieldK = 12;
   let reach = 0;
@@ -485,7 +487,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       op: 1, mode: 'drag', t: 0, grabX: 0, grabY: 0, pointerId: -1,
       px: r.x, py: r.y, pvx: 0, lastPT: 0, sIn: 1, launched: false,
     };
-    c.sIn = Math.min(1, (H() * 1.25) / r.h, (pillW.x * 0.5) / r.w);
+    c.sIn = sInFor(r.w, r.h);
     clone.addEventListener('pointerdown', (e) => grabCard(c, e));
     el.style.visibility = 'hidden';
     el.dataset.st = 'away';
@@ -671,9 +673,10 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     c.x.target = clamp(c.x.x, -W * 0.26, W * 0.26);
     c.y.target = 0;
     c.x.k = c.y.k = 240; c.x.z = c.y.z = 0.66;
-    c.sIn = Math.min(1, (H() * 0.95) / c.h, (W * 0.4) / c.w);
+    c.sIn = sInFor(c.w, c.h);
     c.s.target = c.sIn; c.s.k = 260; c.s.z = 0.62;
-    c.rot.target = -side * 7;
+    c.rot.target = -side * 4;
+    squeeze.v += 2.6; // gulp
     engulf.target = 1;
     setPhase('swallowing');
   };
@@ -701,9 +704,12 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
 
   const deleted = (c: Card) => {
     c.mode = 'gone';
+    squeeze.v -= 1.2; // the last of it goes down
     engulf.snap(0);
     c.clone.style.display = 'none';
     if (active === c) active = null;
+    // The rest label was hidden under the card: snap it off so it never ghosts under "Deleted".
+    fRest.value = fRest.from = fRest.to = 0; fRest.t = 1;
     last = c;
     undoLeft = opt.undoTimeout;
     setPhase('deleted');
@@ -738,7 +744,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     c.launched = false;
     c.x.snap(0); c.y.snap(0);
     c.s.snap(c.sIn * 0.45);
-    c.s.target = c.sIn * 1.08; c.s.k = 380; c.s.z = 0.5;
+    c.s.target = c.sIn; c.s.k = 380; c.s.z = 0.5;
     c.rot.snap(0);
     c.op = 0;
     engulf.snap(1);
@@ -792,7 +798,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       c.rot.target = clamp(c.pvx * 0.011, -11, 11);
       // The pill draws the card in: it shrinks as it nears, and over the pill it is already
       // its swallowed size, so the pill never balloons. Pulled back out, it grows as it leaves.
-      const sInside = Math.min(1, (H() * 0.95) / c.h, (widthFor('rest') * 0.4) / c.w);
+      const sInside = sInFor(c.w, c.h);
       const over = clamp(-gapOf(c) / (H() * 0.5), 0, 1);
       const sNear = 1.035 - 0.32 * prox.x;
       c.s.target = sNear + (sInside - sNear) * over;
@@ -910,9 +916,11 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     fRest.set(p === 'deleted' ? 0 : 1);
     fDone.set(p === 'deleted' ? 1 : 0);
     const inside = c && (c.mode === 'swallow' || c.mode === 'digest' || (c.mode === 'spit' && !c.launched));
-    // Holding a file, the pill stretches wider instead of ballooning.
-    if (inside) pillW.target *= 1.14;
+    // Holding a file, the pill stretches long (straight to its "Deleted · Undo" width), so the card is one
+    // bump between flat sides, never a bean, and the width does not jump when the label arrives.
+    if (inside) pillW.target = Math.max(pillW.target * 1.14, widthFor('done'));
     full.target = inside || p === 'deleted' ? 1 : 0;
+    c?.clone.classList.toggle('st-inside', !!inside);
     fFace.set(inside ? 0 : Math.round((1 - cover) * 20) / 20);
     lidOpen.target = p === 'armed' || p === 'swallowing' ? 1 : 0;
     host.style.setProperty('--st-armed', prox.x.toFixed(3));
@@ -940,7 +948,10 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
         const a = active;
         if (a && a.mode !== 'gone' && a.op > 0.02) {
           const s = a.s.x;
-          const m = MARGIN * clamp(s * 1.3, 0, 1);
+          // Held: inside the pill (or nearly), so the membrane wraps it whole.
+          const holding = a.mode === 'digest' || (a.mode === 'spit' && !a.launched) ||
+            (a.mode === 'swallow' && Math.abs(a.y.x) < H() * 0.3 && a.s.x < a.sIn * 1.15);
+          const m = holding ? 7 : MARGIN * clamp(s * 1.3, 0, 1);
           cardShape.on = true;
           cardShape.x = a.x.x; cardShape.y = a.y.x;
           cardShape.hx = (a.w * s) / 2 + m;
@@ -950,14 +961,17 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
           const e = clamp(engulf.x, 0, 1);
           // Inside, the card reads through the membrane as one smooth arc, never its corners.
           const rcOut = Math.max(a.radius * s + m, minH * (a.mode === 'spit' && a.launched ? 0.75 : 0.45));
-          cardShape.rc = Math.min(rcOut + (minH - rcOut) * e, minH);
+          // A held card keeps corners the field can contain (rc <= ~3.4m), so a tilted card never pokes through.
+          cardShape.rc = holding ? Math.min(minH, m * 3.2) : Math.min(rcOut + (minH - rcOut) * e, minH);
           const r = (a.rot.x * Math.PI) / 180;
           cardShape.cos = Math.cos(r); cardShape.sin = Math.sin(r);
           // The membrane lifts at most about a third of the pill height: past that the card pops
           // free of the lip instead of dragging the shell into a spike.
-          fieldK = 8 + prox.x * 26 + e * 26;
+          fieldK = 8 + prox.x * 22 + e * 14;
           // The smooth union adds up to fieldK/4 on top of the reach, so take that off the cap.
-          reach = Math.min(6 + prox.x * 30 + e * 600, Math.max(4, H() * REACH_CAP - fieldK / 4));
+          // A held card is wrapped whole (its size is bounded by sInFor); a card on its way in or out is capped.
+          const raw = 6 + prox.x * 30 + e * 600;
+          reach = holding ? raw : Math.min(raw, Math.max(4, H() * REACH_CAP - fieldK / 4));
         } else {
           cardShape.on = false;
         }

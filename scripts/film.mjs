@@ -85,7 +85,7 @@ await page.mouse.move(c3.x - 5, c3.y + 6); // past the drag threshold
 // Pre-roll (not saved): carry the card down onto the right side of the pill and let go.
 await move(bin.x + 58, bin.y - 10, 0.55, { arc: -16, fn: easeOut });
 await page.mouse.up();
-await hold(0.25);
+await hold(0.32);
 rec = true; // frame 0: the swallow is already happening
 await hold(0.5); // slides in and digests; the cursor heads for Undo as Deleted · Undo appears
 const undoTo = async () => center(await box('.bin .st-undo'));
