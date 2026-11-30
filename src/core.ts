@@ -917,8 +917,6 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       lean.x.target = 0; lean.y.target = 0;
     }
     if (c && c.mode === 'drag') setPhase(prox.target > 0.55 ? 'armed' : 'rest');
-    // How much the card covers the label (0..1).
-    const cover = c && (c.mode === 'drag' || c.mode === 'return' || (c.mode === 'spit' && c.launched)) ? clamp(-gapOf(c) / (H() * 0.25), 0, 1) : 0;
 
     // Labels and width.
     const p = phase;
@@ -935,7 +933,9 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     if (inside) pillW.target = Math.max(pillW.target * 1.14, widthFor('done'), deleting ? c.delW : 0);
     full.target = inside || p === 'deleted' ? 1 : 0;
     c?.clone.classList.toggle('st-inside', !!inside);
-    fFace.set(Math.round((1 - cover) * 20) / 20);
+    // The label stays at full strength through every transition: it sits on top of the membrane, so a card
+    // passing under it reads as under the pill, and fading it made the whole control look washed out.
+    fFace.set(1);
     lidOpen.target = p === 'armed' || p === 'swallowing' ? 1 : 0;
     host.style.setProperty('--st-armed', prox.x.toFixed(3));
 
