@@ -8,7 +8,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 const url = process.argv[2] ?? 'http://localhost:5180/?rec=1&film=1';
 const out = process.argv[3] ?? 'out/film';
 const FPS = 30;
-const CH = Number(process.env.CH ?? 120);
+const CH = Number(process.env.CH ?? 174);
 const DSF = 1080 / CH;
 const CW = 1920 / DSF;
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',').map(Number)) : null; // stills mode
@@ -93,8 +93,9 @@ await move(0, 0, 0.5, { arc: 10, fn: easeOut, to: undoTo });
 await hold(0.08);
 await page.mouse.down(); await frame(); await page.mouse.up();
 await hold(0.45); // spit-out and wobble
+await hold(0.5); // the rest state reads: a clean pill, "Drop to delete"
 rec = false; // cut: skip the idle pill while the card settles home
-await hold(1.1);
+await hold(0.6);
 
 // Beat 2: notes.md goes in, then gets pulled back out mid-swallow.
 const c1 = center(cards[0], 0, 46);

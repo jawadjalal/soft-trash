@@ -57,8 +57,8 @@ case "${1:-}" in
     set -- $MT; m0=$1; m1=$2; m2=$3
     for pair in "$m0 $o0" "$m1 $o1" "$m2 $o2"; do
       set -- $pair
-      "$F" -loglevel error -y -ss "$1" -i ~/media/matteo-upload.mp4 -frames:v 1 -vf "crop=1400:740:379:642" out/side/m$i.png
-      "$F" -loglevel error -y -ss "$2" -i "$OURS" -frames:v 1 -vf "scale=1486:836,crop=1400:740:43:94" out/side/o$i.png
+      "$F" -loglevel error -y -ss "$1" -i ~/media/matteo-upload.mp4 -frames:v 1 -vf "${MVF:-crop=1400:740:379:642}" out/side/m$i.png
+      "$F" -loglevel error -y -ss "$2" -i "$OURS" -frames:v 1 -vf "${OVF:-scale=1486:836,crop=1400:740:43:94}" out/side/o$i.png
       i=$((i+1))
     done
     D="$PWD/out/side"

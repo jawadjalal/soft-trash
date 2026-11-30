@@ -102,6 +102,30 @@ html.dark .card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 22px -
 .code .f { color: var(--code-f); }
 .code .c { color: var(--ink-3); }
 
+/* Real files: one coloured tag each, everything else cool grey and white. */
+.file-doc { position: relative; height: 100%; padding: 18px 14px; display: grid; align-content: start; gap: 7px; }
+.file-doc .fold { position: absolute; right: 0; top: 0; width: 18px; height: 18px; background: linear-gradient(225deg, var(--ground) 50%, #e3e6ea 50%); border-bottom-left-radius: 3px; }
+.file-doc b { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
+.file-doc .ln { display: block; height: 5px; border-radius: 3px; background: #e4e7eb; }
+.file-doc .ln.short { width: 62%; }
+.tag { font: 700 9px/1 'Instrument Sans', sans-serif; font-style: normal; letter-spacing: 0.02em; color: #fff; padding: 4px 6px; border-radius: 3px; }
+.tag.pdf { background: #d03a26; }
+.tag.jpg { background: #3d6fa8; }
+.tag.fig { background: #7a5af8; }
+.file-doc .tag { position: absolute; left: 14px; bottom: 14px; }
+.file-img, .file-fig { height: 100%; display: grid; grid-template-rows: 1fr auto; }
+.file-img svg { display: block; width: 100%; height: 100%; }
+.cap { display: flex; align-items: center; justify-content: space-between; padding: 0 9px; height: 30px; font: 600 10.5px/1 'Instrument Sans', sans-serif; color: var(--ink); letter-spacing: -0.01em; }
+.file-fig .canvas { margin: 8px 8px 0; border-radius: 4px; background: #f1f3f5; display: grid; place-items: center; }
+.file-fig .frame { width: 64px; height: 50px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 1px #dde1e6; display: grid; place-content: center; justify-items: center; gap: 5px; }
+.file-fig .dot { width: 16px; height: 16px; border-radius: 50%; background: #1d2026; }
+.file-fig .bar { width: 34px; height: 4px; border-radius: 2px; background: #d5d9df; }
+.file-fig .bar.short { width: 22px; }
+html.dark .file-doc .ln, html.dark .file-fig .bar { background: #33363c; }
+html.dark .file-fig .canvas { background: #25282d; }
+html.dark .file-fig .frame { background: #1c1e22; box-shadow: 0 0 0 1px #33363c; }
+html.dark .file-fig .dot { background: #eef0f3; }
+
 .reset {
   all: unset;
   height: 140px;
@@ -156,7 +180,7 @@ html.dark .card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 22px -
 .block .c { color: var(--ink-3); }
 .chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fff; line-height: 1.6; }
 
-.film .bin { margin-top: 22px; }
+.film .bin { margin-top: 96px; }
 .film figcaption { display: none; }
 .film .cursor svg { width: 6.2px; height: 6.2px; left: -1.2px; top: -0.75px; stroke-width: 1.5; transform-origin: 1.2px 0.75px; }
 

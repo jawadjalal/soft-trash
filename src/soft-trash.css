@@ -15,6 +15,8 @@
   --st-shadow: rgba(18, 22, 30, 0.14);
   --st-contact: rgba(18, 22, 30, 0.1);
   --st-inside-shadow: 0 1px 2px rgba(18, 22, 30, 0.14), 0 4px 10px -2px rgba(18, 22, 30, 0.2);
+  --st-flash: rgba(208, 58, 38, 0.2);
+  --st-label-size: 23px;
   --st-ink: var(--captain-ink, #14161a);
   --st-ink-2: var(--captain-ink-2, #5d636d);
   --st-accent: var(--captain-danger, #d03a26);
@@ -39,6 +41,7 @@
   --st-accent: var(--captain-danger, #ff7a66);
   --st-card-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
   --st-inside-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 10px -2px rgba(0, 0, 0, 0.5);
+  --st-flash: rgba(255, 110, 90, 0.22);
 }
 
 .soft-trash {
@@ -72,6 +75,7 @@
 .soft-trash .st-hair-top { stop-color: var(--st-hair-top); }
 .soft-trash .st-hair-bottom { stop-color: var(--st-hair-bottom); }
 .soft-trash .st-fill { fill: var(--st-full); opacity: 0; }
+.soft-trash .st-flash { fill: var(--st-flash); opacity: 0; }
 .soft-trash .st-hair { fill: none; stroke-width: calc(var(--st-shell) * 2 + 1.2px); stroke-linejoin: round; }
 .soft-trash .st-shell { fill: none; stroke-width: calc(var(--st-shell) * 2); stroke-linejoin: round; }
 
@@ -111,8 +115,8 @@
   place-items: center;
   cursor: default;
   border-radius: 999px;
-  font: 600 15px/1 var(--st-font);
-  letter-spacing: -0.012em;
+  font: 600 var(--st-label-size)/1 var(--st-font);
+  letter-spacing: -0.02em;
   color: var(--st-ink);
 }
 .soft-trash .st-face { pointer-events: none; }
@@ -121,16 +125,16 @@
   grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   white-space: nowrap;
 }
-.soft-trash .st-row-done { gap: 14px; }
+.soft-trash .st-row-done { gap: 18px; }
 .soft-trash .st-done-text { color: var(--st-ink-2); font-weight: 500; }
 .soft-trash .st-undo {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--st-accent);
+  color: var(--st-ink);
   transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .soft-trash .st-face:hover .st-undo,
@@ -138,8 +142,8 @@
 .soft-trash .st-face:focus,
 .soft-trash .st-face:focus-visible { outline: none; }
 .soft-trash .st-icon {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -147,21 +151,21 @@
   stroke-linejoin: round;
   overflow: visible;
 }
-.soft-trash .st-icon-undo { width: 18px; height: 18px; stroke-width: 1.8; }
+.soft-trash .st-icon-undo { width: 22px; height: 22px; stroke-width: 1.8; }
 .soft-trash .st-lid { transform-box: view-box; transform-origin: 16.6px 6.05px; }
 .soft-trash .st-measure {
   position: absolute;
   visibility: hidden;
   pointer-events: none;
-  font: 600 15px/1 var(--st-font);
-  letter-spacing: -0.012em;
+  font: 600 var(--st-label-size)/1 var(--st-font);
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.soft-trash .st-measure .st-row { display: inline-flex; align-items: center; gap: 8px; }
-.soft-trash .st-measure .st-row-done { gap: 14px; }
+.soft-trash .st-measure .st-row { display: inline-flex; align-items: center; gap: 10px; }
+.soft-trash .st-measure .st-row-done { gap: 18px; }
 .soft-trash .st-measure .st-undo { display: inline-flex; gap: 5px; }
-.soft-trash .st-measure .st-icon-undo { width: 18px; height: 18px; }
-.soft-trash .st-measure .st-icon { width: 20px; height: 20px; }
+.soft-trash .st-measure .st-icon-undo { width: 22px; height: 22px; }
+.soft-trash .st-measure .st-icon { width: 26px; height: 26px; }
 .soft-trash .st-live {
   position: absolute;
   width: 1px;

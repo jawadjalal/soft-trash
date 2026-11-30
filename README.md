@@ -58,8 +58,9 @@ document.querySelectorAll('.card').forEach((el, i) => trash.attach(el as HTMLEle
 
 | Option | Default | |
 |---|---|---|
-| `label` | `"Trash"` | Pill label at rest |
-| `armedLabel` | `"Drop to delete"` | While a card hovers close enough to drop |
+| `label` | `"Drop to delete"` | Pill label at rest |
+| `armedLabel` | `"Release to delete"` | While a card hovers close enough to drop |
+| `deletingLabel` | `"Deleting"` | While it swallows, followed by the card's label ("Deleting brief.pdf"), over the veiled card |
 | `deletedLabel` / `undoLabel` | `"Deleted"` / `"Undo"` | After a swallow |
 | `icon` | hand-drawn trash can | SVG markup; the default lid opens as a card nears |
 | `undoTimeout` | `6000` | ms that undo stays available; `0` keeps it until the next delete |
@@ -77,7 +78,7 @@ document.querySelectorAll('.card').forEach((el, i) => trash.attach(el as HTMLEle
 
 ## Theming
 
-The pill is a thin white shell drawn as a stroke along the spring outline, lit from above, around a flat inset well. A swallowed card lies veiled under a milky front, casting a soft shadow on the floor of the well. While the trash holds something, the well darkens a step, and it clears on undo or commit. Colours are CSS variables on `.soft-trash`: `--st-shell` (thickness), `--st-shell-top/bottom`, `--st-well-top/bottom`, `--st-milk-top/bottom` (the layer over a swallowed card), `--st-full` (the filled tint), `--st-inset`, `--st-inside-shadow`, `--st-shadow` and `--st-accent`. It reads the Captain tokens (`--captain-ink`, `--captain-danger`, `--captain-font`) when they are present. A dark theme (graphite shell with a top rim light) applies under `.dark` or `[data-theme="dark"]`; the demo follows your system setting or `?theme=dark`.
+The pill is a thin white shell drawn as a stroke along the spring outline, lit from above, around a flat inset well. A swallowed card lies veiled under a milky front, casting a soft shadow on the floor of the well. While the trash holds something, the well darkens a step, and it clears on undo or commit. The moment a card is deleted, the pill flashes one soft red tint (`--st-flash`). Label size is `--st-label-size` (23px, about 40% of the pill). Colours are CSS variables on `.soft-trash`: `--st-shell` (thickness), `--st-shell-top/bottom`, `--st-well-top/bottom`, `--st-milk-top/bottom` (the layer over a swallowed card), `--st-full` (the filled tint), `--st-inset`, `--st-inside-shadow`, `--st-shadow` and `--st-accent`. It reads the Captain tokens (`--captain-ink`, `--captain-danger`, `--captain-font`) when they are present. A dark theme (graphite shell with a top rim light) applies under `.dark` or `[data-theme="dark"]`; the demo follows your system setting or `?theme=dark`.
 
 ## Caveats
 

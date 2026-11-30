@@ -17,6 +17,8 @@ export interface SoftTrashOptions {
   icon?: string;
   /** Label while a card hovers close enough to drop. */
   armedLabel?: string;
+  /** Label while a card is being swallowed; the card's label follows it ("Deleting notes.md"). */
+  deletingLabel?: string;
   /** Label after a card is swallowed. */
   deletedLabel?: string;
   /** The undo action. */
@@ -183,6 +185,8 @@ class Fade {
   }
 }
 
+const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
+
 /* ------------------------------------------------------------------ icons */
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -220,6 +224,7 @@ interface Card {
   lastPT: number;
   sIn: number; // scale while inside
   launched: boolean;
+  delW: number; // pill width for "Deleting <label>"
 }
 
 const N = 144; // membrane points
@@ -228,8 +233,9 @@ const MARGIN = 10; // membrane padding around a card (the shell covers about hal
 
 export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {}): SoftTrash {
   const opt = {
-    label: 'Trash',
-    armedLabel: 'Drop to delete',
+    label: 'Drop to delete',
+    armedLabel: 'Release to delete',
+    deletingLabel: 'Deleting',
     deletedLabel: 'Deleted',
     undoLabel: 'Undo',
     undoTimeout: 6000,
@@ -260,7 +266,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
 <filter id="st-sh2-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
 <linearGradient id="st-well-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-well-top"/><stop offset="1" class="st-well-bottom"/></linearGradient>
 </defs>
-<path class="st-shadow" filter="url(#st-sh-${uid})"/><path class="st-contact" filter="url(#st-sh2-${uid})"/><path class="st-well" fill="url(#st-well-${uid})"/><path class="st-fill"/>`;
+<path class="st-shadow" filter="url(#st-sh-${uid})"/><path class="st-contact" filter="url(#st-sh2-${uid})"/><path class="st-well" fill="url(#st-well-${uid})"/><path class="st-fill"/><path class="st-flash"/>`;
   const carrier = document.createElement('div');
   carrier.className = 'st-carrier';
   const front = svg('st-layer st-front');
@@ -300,6 +306,8 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const pContact = q(back, '.st-contact');
   const pBody = q(back, '.st-well');
   const pFill = q(back, '.st-fill');
+  const pFlash = q(back, '.st-flash');
+  let flash = 0; // one red tint the moment a card is deleted
   const pClip = q(front, '.st-clip');
   const pMilk = q(front, '.st-milk');
   const pRim = q(front, '.st-inset');
@@ -309,22 +317,25 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   /* ---- sizes ---- */
   const H = () => host.clientHeight || 56;
   let labelW = { rest: 0, armed: 0, done: 0 };
-  const measure = () => {
+  const iconRow = (t: string) => `<span class="st-row">${icon}<span class="st-text">${esc(t)}</span></span>`;
+  const textW = (html: string) => {
     const m = document.createElement('span');
     m.className = 'st-measure';
     host.append(m);
-    const w = (html: string) => {
-      m.innerHTML = html;
-      return m.getBoundingClientRect().width;
-    };
-    const iconRow = (t: string) => `<span class="st-row">${icon}<span class="st-text">${t}</span></span>`;
+    m.innerHTML = html;
+    const width = m.getBoundingClientRect().width;
+    m.remove();
+    return width;
+  };
+  const measure = () => {
+    const w = textW;
     labelW = {
       rest: w(iconRow(opt.label)),
       armed: w(iconRow(opt.armedLabel)),
-      done: w(`<span class="st-row st-row-done"><span class="st-text">${opt.deletedLabel}</span><span class="st-undo">${ICON_UNDO}<span class="st-undo-text">${opt.undoLabel}</span></span></span>`),
+      done: w(`<span class="st-row st-row-done"><span class="st-text">${esc(opt.deletedLabel)}</span><span class="st-undo">${ICON_UNDO}<span class="st-undo-text">${esc(opt.undoLabel)}</span></span></span>`),
     };
-    m.remove();
   };
+  const deletingText = (c: Card) => `${opt.deletingLabel} ${c.item.label}`.trim();
   measure();
   if (typeof document !== 'undefined' && document.fonts?.ready) document.fonts.ready.then(() => { measure(); kick(); });
 
@@ -485,7 +496,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
       rot: new Spring(0, 0, 260, 0.5),
       s: new Spring(1, 1, 320, 0.55),
       op: 1, mode: 'drag', t: 0, grabX: 0, grabY: 0, pointerId: -1,
-      px: r.x, py: r.y, pvx: 0, lastPT: 0, sIn: 1, launched: false,
+      px: r.x, py: r.y, pvx: 0, lastPT: 0, sIn: 1, launched: false, delW: 0,
     };
     c.sIn = sInFor(r.w, r.h);
     clone.addEventListener('pointerdown', (e) => grabCard(c, e));
@@ -667,6 +678,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const swallow = (c: Card) => {
     c.mode = 'swallow';
     c.t = 0;
+    c.delW = textW(iconRow(deletingText(c))) + padX() * 2;
     // It lands where it falls, a little to the side, and tilts into the well.
     const W = widthFor('rest');
     const side = Math.sign(c.x.x) || 1;
@@ -705,6 +717,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
   const deleted = (c: Card) => {
     c.mode = 'gone';
     squeeze.v -= 1.2; // the last of it goes down
+    flash = 1;
     engulf.snap(0);
     c.clone.style.display = 'none';
     if (active === c) active = null;
@@ -749,9 +762,6 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     c.op = 0;
     engulf.snap(1);
     squeeze.v -= 2.2; // swell
-    // The label clears fast: the file is about to fill the pill.
-    fFace.value = Math.min(fFace.value, 0.25);
-    fFace.set(0);
     setPhase('rest');
     say(`${c.item.label} restored.`);
     opt.onRestore?.(c.item);
@@ -859,6 +869,8 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     pBody.setAttribute('d', d);
     pFill.setAttribute('d', d);
     pFill.style.opacity = clamp(full.x, 0, 1).toFixed(3);
+    pFlash.setAttribute('d', d);
+    pFlash.style.opacity = (flash * flash).toFixed(3);
     pClip.setAttribute('d', d);
     pMilk.setAttribute('d', d);
     pRim.setAttribute('d', d);
@@ -910,7 +922,9 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
 
     // Labels and width.
     const p = phase;
-    restText.textContent = p === 'armed' ? opt.armedLabel : opt.label;
+    const deleting = c && (c.mode === 'swallow' || c.mode === 'digest');
+    // The label never goes quiet: while it swallows, it says what it is deleting, over the veiled card.
+    restText.textContent = deleting ? deletingText(c) : p === 'armed' ? opt.armedLabel : opt.label;
     if (restLabel !== restText.textContent) restLabel = restText.textContent ?? '';
     pillW.target = widthFor(p === 'armed' ? 'armed' : p === 'deleted' ? 'done' : 'rest');
     fRest.set(p === 'deleted' ? 0 : 1);
@@ -918,13 +932,14 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     const inside = c && (c.mode === 'swallow' || c.mode === 'digest' || (c.mode === 'spit' && !c.launched));
     // Holding a file, the pill stretches long (straight to its "Deleted · Undo" width), so the card is one
     // bump between flat sides, never a bean, and the width does not jump when the label arrives.
-    if (inside) pillW.target = Math.max(pillW.target * 1.14, widthFor('done'));
+    if (inside) pillW.target = Math.max(pillW.target * 1.14, widthFor('done'), deleting ? c.delW : 0);
     full.target = inside || p === 'deleted' ? 1 : 0;
     c?.clone.classList.toggle('st-inside', !!inside);
-    fFace.set(inside ? 0 : Math.round((1 - cover) * 20) / 20);
+    fFace.set(Math.round((1 - cover) * 20) / 20);
     lidOpen.target = p === 'armed' || p === 'swallowing' ? 1 : 0;
     host.style.setProperty('--st-armed', prox.x.toFixed(3));
 
+    if (flash > 0) flash = Math.max(0, flash - dt / 0.55);
     if (undoLeft > 0 && opt.undoTimeout > 0) {
       undoLeft -= dt * 1000;
       if (undoLeft <= 0) {
@@ -992,7 +1007,7 @@ export function createSoftTrash(host: HTMLElement, options: SoftTrashOptions = {
     render();
 
     // Sleep when nothing moves.
-    let still = !active && pillW.settled && squeeze.settled && prox.settled && lidOpen.settled && full.settled && fRest.t >= 1 && fDone.t >= 1 && fFace.t >= 1;
+    let still = flash === 0 && !active && pillW.settled && squeeze.settled && prox.settled && lidOpen.settled && full.settled && fRest.t >= 1 && fDone.t >= 1 && fFace.t >= 1;
     if (still) for (let i = 0; i < N; i++) if (Math.abs(vx[i]) + Math.abs(vy[i]) > 0.02 || Math.abs(px[i] - tx[i]) > 0.05) { still = false; break; }
     if (still && undoLeft <= 0) { tickers.delete(tick); sleeping = true; }
   };
